@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="AI-powered HR Resume Shortlisting System — Multi-agent pipeline for automated candidate screening and scoring.">
+  <title>HR Resume Shortlister — AI Agentic System</title>
+  <link rel="stylesheet" href="/css/styles.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🤖</text></svg>">
+</head>
+<body>
+  <!-- Toast Container -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <div class="app-container">
+    <!-- ─── Header ─────────────────────────────────────── -->
+    <header class="app-header">
+      <div class="logo-group">
+        <div class="logo-icon">🤖</div>
+        <div class="logo-text">
+          <h1>HR Resume Shortlister</h1>
+          <p>Multi-Agent AI Screening Pipeline</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <div class="badge" id="indexBadge">
+          <span class="dot"></span>
+          <span id="indexCount">0 resumes</span>
+        </div>
+        <button class="btn btn-ghost btn-sm" id="clearIndexBtn" title="Clear all indexed resumes">🗑️ Clear</button>
+      </div>
+    </header>
+
+    <!-- ─── API Key Bar ────────────────────────────────── -->
+    <div class="api-key-bar" id="apiKeyBar">
+      <input type="password" id="apiKeyInput" placeholder="Enter your Gemini API key..." autocomplete="off">
+      <button class="btn btn-primary btn-sm" id="saveKeyBtn">🔑 Save Key</button>
+    </div>
+
+    <!-- ─── Main Grid ──────────────────────────────────── -->
+    <div class="main-grid">
+      <!-- Upload Section -->
+      <div class="glass-card">
+        <div class="card-header">
+          <div class="icon">📄</div>
+          <div>
+            <h2>Upload Resumes</h2>
+            <p>PDF and DOCX files supported</p>
+          </div>
+        </div>
+
+        <div class="upload-zone" id="uploadZone">
+          <div class="icon-large">📤</div>
+          <h3>Drop resumes here</h3>
+          <p>or click to browse files</p>
+        </div>
+        <input type="file" id="fileInput" multiple accept=".pdf,.docx" style="display:none">
+
+        <div class="file-list" id="fileList"></div>
+
+        <div class="upload-actions hidden" id="uploadActions">
+          <button class="btn btn-primary btn-sm" id="uploadBtn">⬆️ Upload More</button>
+          <span class="upload-count" id="fileCount"></span>
+        </div>
+      </div>
+
+      <!-- JD Input Section -->
+      <div class="glass-card">
+        <div class="card-header">
+          <div class="icon">📋</div>
+          <div>
+            <h2>Job Description</h2>
+            <p>Paste the full JD text below</p>
+          </div>
+        </div>
+
+        <textarea class="jd-textarea" id="jdTextarea" placeholder="Paste the complete job description here...&#10;&#10;Example:&#10;We are looking for a Senior Backend Engineer with 5+ years of experience in Python, Django, and PostgreSQL..."></textarea>
+
+        <div class="jd-actions">
+          <button class="btn btn-primary" id="analyzeBtn" disabled>🚀 Analyze & Shortlist</button>
+          <button class="btn btn-ghost btn-sm" id="sampleJdBtn">📝 Load Sample JD</button>
+          <span class="char-count" id="charCount">0 chars</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ─── Pipeline Progress ──────────────────────────── -->
+    <div class="pipeline-section hidden" id="pipelineSection">
+      <div class="section-title">🔄 Agent Pipeline</div>
+      <div class="glass-card no-hover">
+        <div class="pipeline-stepper" id="pipelineStepper">
+          <div class="step" data-step="1">
+            <div class="step-dot">1</div>
+            <div class="step-label">JD Parser</div>
+            <div class="step-line"></div>
+          </div>
+          <div class="step" data-step="2">
+            <div class="step-dot">2</div>
+            <div class="step-label">Resume Retrieval</div>
+            <div class="step-line"></div>
+          </div>
+          <div class="step" data-step="3">
+            <div class="step-dot">3</div>
+            <div class="step-label">Scoring</div>
+            <div class="step-line"></div>
+          </div>
+          <div class="step" data-step="4">
+            <div class="step-dot">4</div>
+            <div class="step-label">Validation</div>
+            <div class="step-line"></div>
+          </div>
+          <div class="step" data-step="5">
+            <div class="step-dot">5</div>
+            <div class="step-label">Report</div>
+          </div>
+        </div>
+        <div class="pipeline-status">
+          <span class="status-text" id="pipelineStatusText">Initializing...</span>
+        </div>
+        <div class="progress-bar-container">
+          <div class="progress-bar-fill" id="progressBarFill"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ─── Results Section ────────────────────────────── -->
+    <div class="results-section hidden" id="resultsSection">
+      <div class="section-title">📊 Shortlisting Results</div>
+
+      <!-- Stats -->
+      <div class="stats-grid" id="statsGrid">
+        <div class="stat-card">
+          <div class="stat-value" id="statTotal">0</div>
+          <div class="stat-label">Analyzed</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value" id="statShortlisted">0</div>
+          <div class="stat-label">Shortlisted</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value" id="statAvgScore">0</div>
+          <div class="stat-label">Avg Score</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value" id="statMaybe">0</div>
+          <div class="stat-label">Maybe</div>
+        </div>
+      </div>
+
+      <!-- JD Parsed Preview -->
+      <div class="glass-card" id="jdPreviewCard" style="margin-bottom: 20px;">
+        <div class="card-header">
+          <div class="icon">🎯</div>
+          <div>
+            <h2 id="parsedRoleTitle">Parsed Job Requirements</h2>
+            <p>Extracted by Agent 1</p>
+          </div>
+        </div>
+        <div id="jdPreviewContent"></div>
+      </div>
+
+      <!-- Candidates -->
+      <div class="glass-card" style="margin-bottom: 20px;">
+        <div class="card-header">
+          <div class="icon">👥</div>
+          <div>
+            <h2>Top Candidates</h2>
+            <p>Ranked by validated match score</p>
+          </div>
+        </div>
+        <div class="candidates-list" id="candidatesList"></div>
+      </div>
+
+      <!-- Report -->
+      <div class="glass-card">
+        <div class="card-header">
+          <div class="icon">📑</div>
+          <div>
+            <h2>Full Report</h2>
+            <p>Generated by Agent 5</p>
+          </div>
+        </div>
+        <div class="report-content" id="reportContent"></div>
+        <div class="report-actions">
+          <button class="btn btn-ghost btn-sm" id="copyReportBtn">📋 Copy Markdown</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <footer style="text-align: center; padding: 32px 0; font-size: 12px; color: var(--text-muted);">
+      Built with Gemini AI — Multi-Agent Agentic Pipeline
+    </footer>
+  </div>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/ui.js"></script>
+  <script src="/js/app.js"></script>
+</body>
+</html>
