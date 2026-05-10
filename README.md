@@ -2,7 +2,6 @@
 
 A production-ready, multi-agent AI pipeline designed to automate and enhance the HR resume shortlisting process. The system accepts candidate resumes (PDF/DOCX) and a Job Description (JD), utilizing advanced Large Language Models (LLMs) and Vector Databases to parse, retrieve, score, and validate candidates in real-time.
 
-![HR Dashboard Preview](frontend/assets/screenshot.png) *(Note: Add screenshot to frontend/assets/)*
 
 ## Features
 - **5-Agent Architecture:** A strictly orchestrated pipeline including JD Parsing, Semantic Retrieval, Resume Scoring, Validation/Audit, and Report Generation.
